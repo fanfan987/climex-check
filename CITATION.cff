@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "climex-check: Diagnostic Benchmarks for Extreme Heatwave and Compound Hot-Dry Analysis"
+message: "If you use climex-check to validate your extreme climate analysis scripts, please cite this software."
+type: software
+authors:
+  - family-names: "Author"
+    given-names: "ClimExPack"
+version: "0.1.0"
+date-released: "2026-11-27"
+license: "MIT"
+keywords:
+  - extreme climate
+  - heatwave
+  - compound hot-dry events
+  - ETCCDI
+  - reproducibility
+  - python
+# doi: "10.5281/zenodo.XXXXXXX"  # Add Zenodo DOI on v1.0 release

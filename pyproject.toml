@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "climex-check"
+version = "0.1.0"
+description = "Open-source diagnostic benchmarks and silent-bug detectors for extreme heatwave and compound hot-dry climate analysis."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+notebooks = [
+    "matplotlib>=3.8",
+    "jupyter>=1.0",
+]
+climate = [
+    "xarray>=2024.1",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "netCDF4>=1.6",
+]
+
+[project.scripts]
+climex-check = "climex_check.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

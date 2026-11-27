@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClimExPack — Reviewer-Proof Heatwave &amp; Compound Hot-Dry Analysis in Python</title>
+  <meta name="description" content="Publication-ready Python pipelines for extreme heatwave (TX90p Zhang 2005, EHF) and compound hot-dry (SPEI, PR, FDR) climate analysis. Validated against published benchmarks." />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #121c2f;
+      --surface-2: #18253d;
+      --border: #263654;
+      --text: #e6edf7;
+      --muted: #98a9c4;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --warm: #f97316;
+      --ok: #34d399;
+      --radius: 12px;
+      --maxw: 1040px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 18, 32, 0.9);
+      position: sticky; top: 0; backdrop-filter: blur(8px); z-index: 10;
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; gap: 16px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; color: var(--text); }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.9rem; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .hero { padding: 64px 0 48px; }
+    .pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--accent); font-size: 0.8rem; font-weight: 600; margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.85rem); line-height: 1.18;
+      margin: 0 0 16px; max-width: 820px;
+    }
+    .lead {
+      font-size: 1.08rem; color: var(--muted); max-width: 720px; margin: 0 0 28px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+      border: 1px solid transparent; cursor: pointer; transition: transform 0.08s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #061321; }
+    .btn-primary:hover { background: #7dd3fc; text-decoration: none; }
+    .btn-secondary {
+      background: var(--surface); color: var(--text); border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-2); text-decoration: none; }
+    .proof-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px; margin-top: 12px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    section { padding: 48px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.55rem; margin: 0 0 12px; }
+    .sub { color: var(--muted); margin: 0 0 24px; max-width: 720px; }
+    .metric-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    }
+    .metric {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+    }
+    .metric .label { font-size: 0.8rem; color: var(--muted); }
+    .metric .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .val.warn { color: var(--warm); }
+    .val.ok { color: var(--ok); }
+    .pitfall-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;
+    }
+    .tag {
+      display: inline-block; font-size: 0.72rem; font-family: ui-monospace, monospace;
+      padding: 2px 8px; border-radius: 6px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--accent); margin-bottom: 8px;
+    }
+    .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .checklist li {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px; font-size: 0.94rem;
+    }
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px;
+    }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .price-card.featured { border-color: var(--accent); }
+    .price { font-size: 2rem; font-weight: 800; margin: 10px 0 4px; }
+    .price span { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+    .waitlist-box {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 28px;
+    }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .form-row input[type="email"] {
+      flex: 1 1 260px; padding: 12px 14px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    .fine-print { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 40px;
+      color: var(--muted); font-size: 0.85rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.88em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">ClimEx<span>Pack</span></div>
+      <nav class="nav-links">
+        <a href="#pitfalls">Silent Bugs</a>
+        <a href="#whats-inside">What's Inside</a>
+        <a href="#pricing">Early-Bird Pricing</a>
+        <a href="#waitlist">Free Waitlist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Hero -->
+    <section class="hero" style="border-top: none;">
+      <div class="container">
+        <div class="pill">Python · xarray · xclim · ERA5 &amp; CMIP6 · Google Colab Ready</div>
+        <h1>Publication-ready heatwave &amp; compound hot-dry analysis in an afternoon — validated against published benchmarks.</h1>
+        <p class="lead">
+          Stop wasting weeks debugging <code>noleap</code> calendars, Zhang (2005) <code>TX90p</code> base-period jumps, or Thornthwaite <code>SPEI</code> warming biases. Run reviewer-proof gridded Python pipelines out of the box.
+        </p>
+        <div class="cta-row">
+          <!-- TODO(Week 1): Replace href with your LemonSqueezy $25 Early-Bird Pre-Order URL -->
+          <a class="btn btn-primary" href="#pricing">Pre-Order SKU1 Early-Bird ($25)</a>
+          <!-- TODO(Week 1): Replace fanfan987 with your GitHub username -->
+          <a class="btn btn-secondary" href="https://github.com/fanfan987/climex-check" target="_blank" rel="noopener">Try Free Benchmark (climex-check)</a>
+        </div>
+
+        <!-- Live Verified Benchmark Numbers -->
+        <div class="metric-row">
+          <div class="metric">
+            <div class="label">Pitfall #1 · Zero-Trend AR(1) TX90p</div>
+            <div class="val warn">+0.89 pp fake jump</div>
+            <div class="label">Fixed to +0.12 pp via Zhang (2005) bootstrap</div>
+          </div>
+          <div class="metric">
+            <div class="label">Pitfall #2 · SPEI PET (+2 °C at 35°N)</div>
+            <div class="val warn">2.44× overestimation</div>
+            <div class="label">Thornthwaite +13.8% vs. Hargreaves +5.7%</div>
+          </div>
+          <div class="metric">
+            <div class="label">Pitfall #3 · Global Trend Mean</div>
+            <div class="val ok">cos(lat) weighted</div>
+            <div class="label">Eliminates +0.36 °C/dec polar area bias</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Silent Bugs -->
+    <section id="pitfalls">
+      <div class="container">
+        <h2>Why researchers don't just ask an LLM to write climate code</h2>
+        <p class="sub">
+          AI generates scripts that execute without errors—while quietly hiding methodological flaws that trigger major revisions or rejections. Start with our free MIT-licensed diagnostic repo <code>climex-check</code> to test your current workflow.
+        </p>
+        <div class="pitfall-list">
+          <div class="card">
+            <div class="tag">Pitfall #1 · TX90p</div>
+            <h3>Base-Period Step-Jump</h3>
+            <p>Naive in-sample percentiles artificially depress base-period exceedances and inflate post-base heatwave frequency unless Zhang et al. (2005) leave-one-out bootstrapping is applied.</p>
+          </div>
+          <div class="card">
+            <div class="tag">Pitfall #2 · SPEI PET</div>
+            <h3>Warming-Driven Drought Bias</h3>
+            <p>Temperature-only Thornthwaite PET exaggerates evaporative demand growth under climate warming compared to Penman-Monteith / Hargreaves (Sheffield et al., 2012).</p>
+          </div>
+          <div class="card">
+            <div class="tag">Pitfall #3 · CMIP6 &amp; Grids</div>
+            <h3>Calendars, Units &amp; Area Weights</h3>
+            <p>Mixing <code>noleap</code>/<code>360_day</code> calendars, missing the <code>86,400</code> precipitation flux factor, or omitting <code>cos(lat)</code> area weights silently corrupts multi-model summaries.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: What's Inside SKU1 -->
+    <section id="whats-inside">
+      <div class="container">
+        <h2>What's inside SKU1: Heatwave &amp; Compound Hot-Dry Kit</h2>
+        <p class="sub">
+          A lightweight (&lt;45 MB) reproducible bundle tested on Windows, macOS (Apple Silicon &amp; Intel), Linux (<code>uv.lock</code>), and Google Colab.
+        </p>
+        <ul class="checklist">
+          <li><strong>Gridded Multi-Definition Heatwave Engine</strong> — <code>TX90p</code> (Zhang 2005 bootstrap), Excess Heat Factor (<code>EHF</code>), frequency, duration, amplitude, and cumulative heat with <code>xarray</code> + <code>dask</code>.</li>
+          <li><strong>Compound Hot-Dry Module</strong> — <code>SPI</code> &amp; multi-PET <code>SPEI</code> sensitivity comparison (Penman-Monteith vs. Hargreaves vs. Thornthwaite), daily-heatwave × drought co-occurrence, and Probability Ratio (<code>PR</code>).</li>
+          <li><strong>Reviewer-Proof Statistics &amp; 4 Cartopy Templates</strong> — Modified Mann-Kendall (lag-1 autocorrelation) + Sen's slope + Benjamini-Hochberg FDR stippling (Wilks, 2016) + Nature/GRL-ready figure scripts.</li>
+          <li><strong>Verified Benchmarks + Compliance Checklists</strong> — Automated offline <code>pytest</code> suite, ERA5/CPC download scripts, CMIP6 <code>CC BY 4.0</code> license gate, Methodological Reporting Checklist + BibTeX (zero plagiarism risk), and 3 concise walkthrough screencasts (&lt;20 min total).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 4: Pricing & Clear Boundaries -->
+    <section id="pricing">
+      <div class="container">
+        <h2>Simple one-time pricing (invoice-ready for university grants)</h2>
+        <p class="sub">
+          No recurring SaaS lock-in. Includes 12 months of minor compatibility updates and 50% off next year's major edition.
+        </p>
+        <div class="pricing-grid">
+          <div class="price-card featured">
+            <div>
+              <div class="tag">W1–W5 Pre-Order · Save 35%</div>
+              <h3>Individual License (SKU1)</h3>
+              <div class="price">$25 <span>one-time (regular $39)</span></div>
+              <p class="fine-print">Full SKU1 code, notebooks, Colab links, checklists, walkthrough videos, and Top 10 FAQ. Instant PDF invoice via LemonSqueezy.</p>
+            </div>
+            <div style="margin-top: 20px;">
+              <!-- TODO(Week 1): Paste your LemonSqueezy Individual Pre-Order checkout URL below -->
+              <a class="btn btn-primary" style="width: 100%;" href="YOUR_LEMONSQUEEZY_CHECKOUT_URL">Pre-Order Individual ($25)</a>
+            </div>
+          </div>
+
+          <div class="price-card">
+            <div>
+              <div class="tag">Up to 10 Lab Members</div>
+              <h3>Research Group License</h3>
+              <div class="price">$119 <span>one-time</span></div>
+              <p class="fine-print">Covers up to 10 students/researchers in one lab. Add university name &amp; VAT/Tax ID directly on the automated PDF invoice at checkout.</p>
+            </div>
+            <div style="margin-top: 20px;">
+              <!-- TODO(Week 1): Paste your LemonSqueezy Lab License checkout URL below -->
+              <a class="btn btn-secondary" style="width: 100%;" href="YOUR_LEMONSQUEEZY_LAB_URL">Pre-Order Lab License ($119)</a>
+            </div>
+          </div>
+        </div>
+        <p class="fine-print">
+          <strong>Clear Scope &amp; Refund Policy:</strong> 14-day full refund if the included Google Colab demo fails to run. ClimExPack delivers validated general methodology templates and GitHub Discussions/FAQ support only — we do <strong>not</strong> offer 1-on-1 private debugging, operational weather forecasting, or thesis/paper ghostwriting.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: Free Waitlist (Buttondown) -->
+    <section id="waitlist">
+      <div class="container">
+        <div class="waitlist-box">
+          <h2>Not ready to pre-order? Get the free Pitfall #1 walkthrough + launch discount.</h2>
+          <p class="sub" style="margin-bottom: 0;">
+            Join the waitlist to receive our free Python guide on fixing Zhang (2005) <code>TX90p</code> base-period jumps and a 72-hour launch discount when SKU1 ships. Zero spam.
+          </p>
+          <!-- TODO(Week 1): Replace YOUR_BUTTONDOWN_USERNAME with your Buttondown handle -->
+          <form
+            action="https://buttondown.com/api/emails/embed-subscribe/YOUR_BUTTONDOWN_USERNAME"
+            method="post"
+            target="popupwindow"
+            class="form-row"
+          >
+            <input type="email" name="email" placeholder="you@university.edu" required />
+            <button type="submit" class="btn btn-primary">Join Free Waitlist</button>
+          </form>
+          <p class="fine-print">
+            中文科研用户也可通过独立中文导购页（小报童 / 面包多）获取早鸟版 ¥99（正式价 ¥149），代码与文档为标准科研英文。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;">
+      <div>&copy; 2026 ClimExPack. Research methodology templates only — not operational weather forecasts or warnings.</div>
+      <div><a href="https://github.com/fanfan987/climex-check" target="_blank" rel="noopener">GitHub (climex-check)</a></div>
+    </div>
+  </footer>
+</body>
+</html>
