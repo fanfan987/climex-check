@@ -109,6 +109,27 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 8px; padding: 12px 14px; font-size: 0.94rem;
     }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px;
+    }
+    .fig-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .fig-frame {
+      background: #ffffff; padding: 10px; display: flex; align-items: center; justify-content: center;
+      cursor: zoom-in;
+    }
+    .fig-frame img { width: 100%; height: auto; display: block; border-radius: 4px; }
+    .fig-caption { padding: 14px 16px; border-top: 1px solid var(--border); }
+    .fig-caption h3 { margin: 0 0 6px; font-size: 0.96rem; }
+    .fig-caption p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(5, 10, 20, 0.9);
+      z-index: 100; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 92vh; background: #fff; border-radius: 8px; padding: 8px; }
     .pricing-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px;
     }
@@ -145,6 +166,7 @@
       <div class="brand">ClimEx<span>Pack</span></div>
       <nav class="nav-links">
         <a href="#pitfalls">Silent Bugs</a>
+        <a href="#gallery">Visual Gallery</a>
         <a href="#whats-inside">What's Inside</a>
         <a href="#pricing">Early-Bird Pricing</a>
         <a href="#waitlist">Free Waitlist</a>
@@ -212,6 +234,61 @@
             <h3>Calendars, Units &amp; Area Weights</h3>
             <p>Mixing <code>noleap</code>/<code>360_day</code> calendars, missing the <code>86,400</code> precipitation flux factor, or omitting <code>cos(lat)</code> area weights silently corrupts multi-model summaries.</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2.5: Live Module A Visual Gallery -->
+    <section id="gallery">
+      <div class="container">
+        <h2>Live Output Gallery — Generated Directly by Module A</h2>
+        <p class="sub">
+          Every figure below is produced directly by ClimExPack's <code>heatwave.py</code> + <code>plotting.py</code> pipeline on our synthetic 60-year mid-latitude warming benchmark (300 DPI, colorblind-safe, journal-ready). Click any figure to enlarge.
+        </p>
+        <div class="gallery-grid">
+          <figure class="fig-card" style="margin: 0;">
+            <div class="fig-frame" onclick="openLightbox('assets/fig1_event_anatomy.png')">
+              <img src="assets/fig1_event_anatomy.png" alt="Heatwave Anatomy and Cumulative Heat HWC" loading="lazy" />
+            </div>
+            <figcaption class="fig-caption">
+              <div class="tag">Fig. 1 · Event Anatomy</div>
+              <h3>Single-Point Heatwave Anatomy &amp; Cumulative Heat (HWC)</h3>
+              <p>Shows daily Tmax vs. 90th-percentile threshold, shaded positive excess area (= HWC in °C·day), filtered &lt;3-day spikes, and daily EHF (°C²) response.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="fig-card" style="margin: 0;">
+            <div class="fig-frame" onclick="openLightbox('assets/fig2_definition_sensitivity.png')">
+              <img src="assets/fig2_definition_sensitivity.png" alt="Zhang 2005 Step-Jump and Multi-Definition Sensitivity" loading="lazy" />
+            </div>
+            <figcaption class="fig-caption">
+              <div class="tag">Fig. 2 · Sensitivity &amp; Validation</div>
+              <h3>Zhang (2005) Step-Jump Fix &amp; Multi-Definition Trends</h3>
+              <p>Left: naive vs. bootstrapped TX90p on a zero-trend stationary benchmark. Right: Fixed (≥35 °C), TX90p, and EHF trends under +1.5 °C warming.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="fig-card" style="margin: 0;">
+            <div class="fig-frame" onclick="openLightbox('assets/fig3_spatial_4panel.png')">
+              <img src="assets/fig3_spatial_4panel.png" alt="2x2 Spatial Heatwave Shift Panel" loading="lazy" />
+            </div>
+            <figcaption class="fig-caption">
+              <div class="tag">Fig. 3 · 2×2 Spatial Map</div>
+              <h3>Four-Dimensional Spatial Heatwave Shift (ΔHWF, ΔHWD, ΔHWA, ΔHWC)</h3>
+              <p>Zero-centered diverging colormaps with clean ocean land-sea masking and panel stippling ready for Module C's FDR field-significance layer.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="fig-card" style="margin: 0;">
+            <div class="fig-frame" onclick="openLightbox('assets/fig4_season_expansion.png')">
+              <img src="assets/fig4_season_expansion.png" alt="Year by Day-of-Year Seasonal Expansion Barcode" loading="lazy" />
+            </div>
+            <figcaption class="fig-caption">
+              <div class="tag">Fig. 4 · Seasonality Barcode</div>
+              <h3>Year × Day-of-Year Heatwave Season Expansion (May–Sep)</h3>
+              <p>Directly visualizes Module A's daily <code>hw_mask</code> as cos(lat)-weighted land fraction under heatwave, highlighting earlier onset and later cessation.</p>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -304,5 +381,21 @@
       <div><a href="https://github.com/fanfan987/climex-check" target="_blank" rel="noopener">GitHub (climex-check)</a></div>
     </div>
   </footer>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="Enlarged figure preview" />
+  </div>
+  <script>
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
 </body>
 </html>
